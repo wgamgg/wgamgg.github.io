@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>当贝 B3 · U盘一键刷移植包教程</title>
+<meta name="description" content="当贝 B3 U盘一键刷 LineageOS 22.1 移植包教程：制作刷机U盘、冷启动自动刷机、首次开机与排障。固件包付费下载，自动发货。">
+<meta name="keywords" content="当贝B3,刷机教程,LineageOS,移植包,当贝盒子刷机">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="f74612ca-dbc3-475b-aadf-909ac4852183"></script>
+<style>
+  :root{
+    --ink:#14171c; --ink-2:#3d444e; --ink-3:#6b7480;
+    --paper:#f2f4f3; --card:#ffffff; --line:#dfe3e0;
+    --acc:#0f766e; --acc-soft:#e8f5f2; --acc-line:#c9e6e0;
+    --warn:#b45309; --warn-soft:#fef6e7; --warn-line:#f0dcb4;
+    --bad:#b91c1c; --bad-soft:#fdeceb; --bad-line:#f3cfcd;
+    --note:#2b3a4a; --note-soft:#eef2f7; --note-line:#d9e2ec;
+    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .page{max-width:980px;margin:0 auto;padding:0 22px 80px}
+
+  header.cover{padding:48px 0 30px;border-bottom:1px solid var(--line);margin-bottom:30px}
+  .kicker{font-size:12.5px;letter-spacing:.2em;color:var(--acc);font-weight:700}
+  h1{font-size:clamp(28px,4.6vw,42px);line-height:1.22;margin:12px 0 10px;font-weight:800;letter-spacing:-.01em}
+  .subtitle{font-size:17px;color:var(--ink-2);margin:0 0 18px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 10px;margin:0 0 20px;font-size:13px;color:var(--ink-3)}
+  .meta span{background:#fbfcfb;border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+  .lede{font-size:17px;color:var(--ink-2);max-width:76ch;border-left:3px solid var(--acc);padding-left:16px;margin:0}
+
+  nav.quick{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+  nav.quick a{font-size:13px;color:var(--ink-2);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px}
+  nav.quick a:hover{color:var(--acc);border-color:var(--acc-line);background:var(--acc-soft)}
+
+  section{margin:0 0 46px;scroll-margin-top:18px}
+  h2{font-size:24px;font-weight:800;margin:0 0 4px;display:flex;gap:12px;align-items:baseline;letter-spacing:-.01em}
+  h2 .num{font-family:var(--mono);font-size:12.5px;color:#fff;background:var(--ink);border-radius:6px;padding:3px 8px;font-weight:700;letter-spacing:0;flex:none}
+  h2+.sub{color:var(--ink-3);font-size:14.5px;margin:0 0 20px}
+  h3{font-size:18px;font-weight:700;margin:28px 0 10px}
+  p{margin:0 0 14px}
+  ul,ol{margin:0 0 16px;padding-left:1.35em}
+  li{margin:5px 0}
+  code{font-family:var(--mono);font-size:.9em;background:#e8ece9;border-radius:5px;padding:1.5px 6px;color:#0d5a53;word-break:break-word}
+  b.hl{background:linear-gradient(transparent 62%,#b6e3d8 62%);padding:0 2px}
+
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 26px}
+  .flow .f{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;position:relative}
+  .flow .f:not(:last-child):after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--acc);font-weight:700;z-index:2}
+  .flow .f b{display:block;font-size:14px;margin-bottom:3px}
+  .flow .f span{font-size:13px;color:var(--ink-3);line-height:1.55;display:block}
+  @media(max-width:720px){.flow{grid-template-columns:1fr}.flow .f:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-16px;transform:translateX(-50%)}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+  .callout{border-radius:12px;padding:15px 18px;margin:16px 0;font-size:15px;line-height:1.7;border:1px solid}
+  .callout b.t{display:block;margin-bottom:2px;font-size:15.5px}
+  .c-tip{background:var(--acc-soft);border-color:var(--acc-line);color:#0a4a45}
+  .c-warn{background:var(--warn-soft);border-color:var(--warn-line);color:#6b3d05}
+  .c-bad{background:var(--bad-soft);border-color:var(--bad-line);color:#7a1c1c}
+  .c-note{background:var(--note-soft);border-color:var(--note-line);color:var(--note)}
+
+  .steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+  .steps>li{counter-increment:s;position:relative;padding:0 0 20px 44px;margin:0}
+  .steps>li:before{content:counter(s);position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--mono);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .steps>li:after{content:"";position:absolute;left:13.5px;top:34px;bottom:2px;width:1px;background:var(--line)}
+  .steps>li:last-child{padding-bottom:2px}
+  .steps>li:last-child:after{display:none}
+  .steps>li>b{display:block;font-size:16px;margin-bottom:3px}
+
+  .tw{overflow-x:auto;margin:16px 0;border:1px solid var(--line);border-radius:12px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:14.2px;min-width:560px}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid #eef1ef;vertical-align:top}
+  th{background:#f8faf9;font-weight:700;font-size:13px;color:var(--ink-2);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td:first-child{font-weight:600;color:var(--ink)}
+  .mono{font-family:var(--mono);font-size:12.6px;word-break:break-all}
+
+  .pathbox{font-family:var(--mono);font-size:13.4px;background:#111820;color:#d7e0ea;border-radius:10px;padding:12px 15px;margin:12px 0;overflow-x:auto;line-height:1.8}
+  .pathbox b{color:#8fd6c3;font-weight:600}
+  .pathbox span{color:#8896a4}
+
+  .check{list-style:none;padding:0;margin:12px 0}
+  .check li{padding-left:26px;position:relative;margin:9px 0}
+  .check li:before{content:"✓";position:absolute;left:0;top:0;color:var(--acc);font-weight:800}
+
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:16px 0}
+  summary{cursor:pointer;font-weight:700;color:var(--ink-2);font-size:14.5px}
+  details[open] summary{margin-bottom:10px}
+  details p:last-child, details ul:last-child, details ol:last-child{margin-bottom:0}
+
+  .badge{display:inline-block;font-size:12px;padding:1px 7px;border-radius:5px;font-weight:700;vertical-align:2px}
+  .badge.ok{background:var(--acc-soft);color:var(--acc)}
+  .badge.no{background:var(--bad-soft);color:var(--bad)}
+
+  footer{border-top:1px solid var(--line);margin-top:28px;padding-top:18px;font-size:13px;color:var(--ink-3)}
+
+  @media print{
+    body{background:#fff;font-size:12px}
+    .page{max-width:none;padding:0}
+    nav.quick{display:none}
+    section{margin-bottom:24px}
+    .card,.callout,.tw,.flow,details{break-inside:avoid}
+    .pathbox{background:#f5f5f5;color:#222;border:1px solid #ddd}
+    .pathbox b{color:#0f766e}.pathbox span{color:#666}
+    details{display:block}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="cover">
+  <div class="kicker">当贝 B3 · 单行本教程</div>
+  <h1>U盘一键刷 LineageOS 22.1 移植包</h1>
+  <p class="subtitle">原厂 Android 9 → 移植包 · 免串口 · 免双公头线 · 0 命令</p>
+  <div class="meta">
+    <span>适用：当贝 B3（S922X / galilei）</span>
+    <span>目标：LineageOS 22.1 / Android 15</span>
+    <span>耗时：做U盘几分钟 + 刷写 8~10 分钟</span>
+    <span>需要：Windows 电脑 + FAT32 U盘（≥4GB）</span>
+    <span>更新：2026-12-31</span>
+  </div>
+  <p class="lede">电脑上双击 <b class="hl">01-制作U盘-一键刷入移植包.bat</b> 做好 U 盘，插到盒子 USB 口，盒子断电 3 秒再上电——之后不用按遥控、不用敲命令，等 8~10 分钟它会自动刷完并重启进入 LineageOS 22.1。</p>
+
+  <nav class="quick">
+    <a href="#route">先对号入座</a>
+    <a href="#prep">开始前准备</a>
+    <a href="#step1">1 制作 U盘</a>
+    <a href="#step2">2 插盒开刷</a>
+    <a href="#step3">3 首次开机</a>
+    <a href="#fix">排障对照</a>
+    <a href="#redline">不要做</a>
+  </nav>
+</header>
+
+<section id="route">
+  <h2><span class="num">00</span>先对号入座</h2>
+  <p class="sub">这份教程只负责一条路线，先确认你的盒子当前状态。</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th>盒子现在的状态</th><th>该走哪条路</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><span class="badge ok">本文适用</span><br>原厂 Android 9 / 当贝OS</td>
+          <td><b>01 制作 U盘 → 插盒冷启动</b></td>
+          <td>原厂 U-Boot 开机时会先读 U 盘根目录的 <code>cfgload</code>，自动完成 14 个分区刷写。</td>
+        </tr>
+        <tr>
+          <td><span class="badge no">不适用</span><br>已经是 LineageOS 22.1</td>
+          <td>回原厂：先 02 做原厂版 U盘，再双击 03-移植状态一键回原厂.bat</td>
+          <td>移植包的启动命令改成直接起系统，开机不扫 U 盘；插着 01 的 U 盘也不会自动刷。</td>
+        </tr>
+        <tr>
+          <td><span class="badge no">不适用</span><br>开不了机 / 变砖</td>
+          <td>走线刷救砖（03-原厂救砖包）</td>
+          <td>本教程要求盒子还能走原厂启动流程，不是救砖方案。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout c-warn">
+    <b class="t">最重要的一条：电视屏幕不会显示刷机进度</b>
+    整个刷写过程中，电视通常只有<b class="hl">当贝 logo 或黑屏</b>，<b>不会出现 STEP、百分比或英文进度</b>。不要因为“屏幕没动静”就断电。正常等待 8~10 分钟，<b>以盒子自动重启进入 LineageOS 为成功标志</b>；只有接了串口，才看得到 <code>STEP 1/14 …</code> 和 <code>ALL OK</code>。
+  </div>
+</section>
+
+<section id="prep">
+  <h2><span class="num">01</span>开始前准备</h2>
+  <p class="sub">只需要这几样，不需要拆机、不需要串口。</p>
+
+  <div class="card">
+    <ul class="check">
+      <li><b>一个 FAT32 U盘</b>：容量 ≥4GB（建议 8GB 以上）。exFAT / NTFS 不行，U-Boot 只认 FAT32。</li>
+      <li><b>一台 Windows 电脑</b>：用来双击制作脚本，脚本调用系统自带 PowerShell，不用装 Python。</li>
+      <li><b>盒子当前能进原厂 Android 9 桌面</b>（或确认还在原厂系统）。</li>
+      <li><b>U盘里的重要文件先备份</b>：制作脚本只删根目录旧的 <code>*.img</code> 和 <code>cfgload</code>，其它文件不动；但为防误操作，建议先备份。</li>
+      <li><b>盒子里的账号和重要数据先备份</b>：刷写本身不动 <code>data</code> 分区；但你之后如果清 data，会全部清空。</li>
+    </ul>
+  </div>
+
+  <div class="callout c-note">
+    <b class="t">U盘文件系统不是 FAT32？</b>
+    先把 U 盘里需要的东西备份出来，在资源管理器里右键 U盘 → <b>格式化</b> → 文件系统选 <b>FAT32</b>。32GB 以内的盘 Windows 一般直接提供 FAT32；更大的盘如果没有 FAT32 选项，用支持 FAT32 的格式化工具处理。
+  </div>
+</section>
+
+<section id="step1">
+  <h2><span class="num">02</span>第一步：制作“刷移植包”U盘</h2>
+  <p class="sub">在 Windows 电脑上操作，全程只需双击和输入一个盘符。</p>
+
+  <div class="flow">
+    <div class="f"><b>① 双击 01 脚本</b><span>输入 U盘盘符，如 E:</span></div>
+    <div class="f"><b>② 等复制 + 回读校验</b><span>约 3.4GB，几分钟</span></div>
+    <div class="f"><b>③ 看到“全部校验通过”</b><span>U盘制作完成</span></div>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <b>把 U 盘插到电脑上。</b>
+      确认它是 FAT32，且有至少 4GB 空闲空间。
+    </li>
+    <li>
+      <b>打开刷机包的 <code>08-U盘自动刷</code> 文件夹，双击：</b>
+      <div class="pathbox"><b>01-制作U盘-一键刷入移植包.bat</b></div>
+      不要双击 02 或 03——那两个是回原厂用的。
+    </li>
+    <li>
+      <b>按窗口提示输入 U盘盘符，再输入 <code>Y</code> 回车确认。</b>
+      例如 U 盘是 E 盘就输入 <code>E:</code> 回车；确认开始制作时输入 <code>Y</code> 回车。其它任意键会取消，U盘不改动。
+    </li>
+    <li>
+      <b>等待复制和回读校验完成。</b>
+      脚本会先写 <code>cfgload</code>，再复制 14 个分区镜像（合计约 3.4GB），然后从 U 盘读回来逐个算 MD5 校验。某个文件不一致会自动重写一次再复验。
+      <br>看到下面这行才算制作成功：
+      <div class="pathbox">U盘制作完成（一键刷入移植包（LineageOS 22.1））—— U盘根目录：cfgload + 14 个 .img，<b>全部校验通过</b></div>
+      期间不要拔 U 盘。
+    </li>
+  </ol>
+
+  <h3>制作完成后，U 盘根目录应该有</h3>
+  <div class="pathbox"><span># 根目录（和文件夹同级，不要放进子文件夹）</span>
+cfgload　　system.img　　vendor.img　　odm.img　　product.img
+rsv.img　　boot.img　　dtbo.img　　vbmeta.img　　tee.img
+recovery.img　　logo.img　　misc.img　　metadata.img　　env.img</div>
+
+  <div class="callout c-tip">
+    <b class="t">脚本只会动这些文件</b>
+    如果 U 盘根目录之前有旧的刷机文件，脚本只删除 <code>*.img</code> 和 <code>cfgload</code>，U 盘里的其它文件、文件夹（包括 Android 自动生成的文件夹）一律不动。不要自己改 <code>cfgload</code> 的名字或内容，也不要用旧版 U 盘。
+  </div>
+
+  <div class="callout c-bad">
+    <b class="t">制作报错时</b>
+    · 提示文件系统不是 FAT32 → 备份后格式化为 FAT32，再重跑 01。<br>
+    · 提示空间不够 → 换容量更大的 U 盘，或清理空间到至少 4GB 空闲。<br>
+    · 提示 MD5 校验失败 / 自动重写后仍失败 → 换一个 U 盘或换电脑 USB 口，重新双击 01 制作。
+  </div>
+</section>
+
+<section id="step2">
+  <h2><span class="num">03</span>第二步：插盒、冷启动，等它自动刷完</h2>
+  <p class="sub">这一段开始后，你只需要“别碰它”。</p>
+
+  <ol class="steps">
+    <li>
+      <b>安全弹出 U 盘，从电脑上拔下。</b>
+      在 Windows 右下角“安全删除硬件”后再拔，避免复制缓存没落盘。
+    </li>
+    <li>
+      <b>把 U 盘插到当贝 B3 的 USB 口。</b>
+      B3 只有一个 USB 口，插紧即可；不要用延长线或 USB Hub。
+    </li>
+    <li>
+      <b>确认盒子现在是原厂 Android 9，然后断电 3 秒，再重新上电。</b>
+      如果盒子正开着机，直接拔掉盒子电源，等 3 秒再插上。必须用<b>断电重上电</b>，<b>不要用 <code>adb reboot</code> 之类的热重启代替</b>——实测热重启后 U-Boot 第一次扫描 U 盘偶发认不到盘。
+    </li>
+    <li>
+      <b>上电后离开盒子，不要按遥控器、不要拔 U 盘、不要断电。</b>
+      接下来 8~10 分钟，盒子会自己完成全部 14 个分区的刷写，然后自动重启。
+    </li>
+  </ol>
+
+  <div class="callout c-warn">
+    <b class="t">屏幕只有当贝 logo / 黑屏 = 正常</b>
+    刷写期间电视不会显示 <code>STEP</code>、百分比或 <code>ALL OK</code>。请以<b>盒子是否自动重启并进入 LineageOS</b>判断，而不是看屏幕文字。如果超过 <b>12 分钟</b>完全没有自动重启，再断电 5 秒重新上电重试一次（见下方排障表）。
+  </div>
+
+  <details>
+    <summary>给想核对的人：实际刷写顺序与串口日志（可选看）</summary>
+    <p>脚本按以下顺序写 14 个分区：</p>
+    <p class="mono">system → vendor → odm → product → rsv → boot → dtbo → vbmeta → tee → recovery → logo → misc → metadata → env</p>
+    <p>没有接串口时，以上过程在电视屏幕上<b>不显示</b>；接了 CH340 串口（115200 8N1）才会看到类似：</p>
+    <div class="pathbox">B3 USB AUTO FLASH - LineageOS 22.1 PORT
+[STEP 1 of 14] ...
+...
+[STEP 14 of 14] ...
+ALL OK - ALL IMAGES WRITTEN - REBOOTING NOW</div>
+    <p><code>mmc write</code> 成功本身没有逐条回显，脚本靠后续步骤和最终 <code>ALL OK</code> 判断。串口仅用于诊断，正常刷机不需要接。</p>
+  </details>
+
+  <div class="callout c-tip">
+    <b class="t">为什么中途断电也不容易变砖？</b>
+    这套脚本不写 U-Boot/bootloader 本身，而且把 <code>env</code> 放在最后一步写。写着写着断电了，原来的启动命令还在，重新上电会从头再自动刷一遍；不要慌，也<b>不要在通电状态下去拔 U 盘</b>。
+  </div>
+</section>
+
+<section id="step3">
+  <h2><span class="num">04</span>第三步：首次开机，两种情况都正常</h2>
+  <p class="sub">刷写完成后盒子会自动重启，第一次进系统可能遇到下面任一种情况。</p>
+
+  <div class="card">
+    <h3>情况 A：直接进入 LineageOS 桌面</h3>
+    <p>说明刷写成功。第一次开机可能比平时慢一点，耐心等 Google TV Launcher 出来。</p>
+    <p>如果桌面上还看得到<b>当贝市场、当贝音乐</b>等原厂应用，不是移植包内置的——它们来自原厂 <code>/data/app</code>，因为这次刷写没有清 <code>data</code>。不介意的话可以直接用；想干净就按下面的“清 data”处理。</p>
+  </div>
+
+  <div class="card">
+    <h3>情况 B：停在 Recovery 画面（Can't load Android system…）</h3>
+    <p>这也是正常现象：原厂 Android 9 的 <code>data</code> 和 Android 15 不兼容，系统会进 Recovery 要求清数据。</p>
+    <p>用遥控器选中 <b>Factory data reset</b>（清除数据/恢复出厂设置），按确定并确认；盒子会自动清 data 并重启，之后进入干净的 LineageOS 桌面。</p>
+  </div>
+
+  <h3>可选：进桌面了，但想要干净系统，怎么清 data</h3>
+  <ul>
+    <li><b>方式一：</b>在 LineageOS 里打开 <code>设置 → 系统 → 重置选项 → 清除所有数据（恢复出厂设置）</code>，确认后重启。不同版本菜单文字可能略有差异。</li>
+    <li><b>方式二：</b>重启进入 Recovery，选 <code>Wipe data / factory reset</code> → 确认 → 重启。</li>
+  </ul>
+  <div class="callout c-warn">
+    <b class="t">清 data 前须知</b>
+    会清掉盒子里的应用、账号、登录状态和设置；<b>不是刷机成功的必要步骤</b>，但跨系统想要彻底干净、去掉原厂残留应用，就清一次。
+  </div>
+
+  <h3>刷完后检查这几项</h3>
+  <ul class="check">
+    <li>桌面是 Google TV / LineageOS 风格，能正常操作。</li>
+    <li><code>设置 → 关于</code> 里系统显示 <b>LineageOS 22.1</b>（Android 15）。</li>
+    <li>网络（网线或 Wi-Fi）、遥控器正常。</li>
+    <li>插 U 盘到盒子，文件管理器能识别 U 盘（移植包已修复 U 盘自动挂载）。</li>
+  </ul>
+  <p>进入系统后，这个 U 盘插着开机<b>不会</b>再次自动刷，因为移植包的启动命令已改成直接启动系统；不过建议拔下收好，留作以后备用。</p>
+</section>
+
+<section id="fix">
+  <h2><span class="num">05</span>出问题怎么办：排障对照表</h2>
+  <p class="sub">先看现象，再按对应办法处理；大部分情况重上一次电就好。</p>
+
+  <div class="tw">
+    <table>
+      <thead><tr><th>你看到的现象</th><th>原因</th><th>怎么处理</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>插 U 盘断电重上电后，只停当贝 logo 很久，或直接进了原厂桌面</td>
+          <td>U-Boot 冷启动第一次 <code>usb start</code> 没认到 U 盘（实测常见，屏幕本来也不会显示 STEP）</td>
+          <td>断电 5 秒后重新上电，重试 1~2 次；仍不行就拔插 U 盘、换一个 U 盘重做，或接串口手动 <code>usb start</code> + <code>run cfgloadusb</code>。不要反复热重启。</td>
+        </tr>
+        <tr>
+          <td>屏幕一直黑屏/停在当贝 logo，没有任何英文进度</td>
+          <td>正常现象：电视屏幕不显示刷机进度</td>
+          <td>不要动它，等 8~10 分钟，看它会不会自动重启进入 LineageOS；超过 12 分钟完全没重启再断电重试。</td>
+        </tr>
+        <tr>
+          <td>超过 12 分钟仍没有自动重启</td>
+          <td>可能没认到盘、没触发脚本，或等待时间异常</td>
+          <td>拔盒子电源 5 秒再上电，重新走一遍；这套脚本不写 bootloader、env 最后写，重刷是安全的。</td>
+        </tr>
+        <tr>
+          <td>首次开进 Recovery，提示 <code>Can't load Android system</code></td>
+          <td>原厂 Android 9 的 data 与 Android 15 不兼容</td>
+          <td>遥控器选 <b>Factory data reset</b> 确认清 data，自动重启后进入 LineageOS；这是正常步骤。</td>
+        </tr>
+        <tr>
+          <td>进入桌面后有当贝音乐 / 当贝市场等旧应用</td>
+          <td>刷写没清 data，原厂 <code>/data/app</code> 的残留</td>
+          <td>不是 ROM 内置。想干净就按第 04 节清一次 data；不想清可直接使用。</td>
+        </tr>
+        <tr>
+          <td>制作 U 盘提示 FAT32 / 空间不够 / 校验失败</td>
+          <td>U盘格式或容量不符合，或 U 盘读写不稳定</td>
+          <td>格式化为 FAT32、确保 ≥4GB 空闲后重跑 01；连续校验失败就换 U 盘或换电脑 USB 口。</td>
+        </tr>
+        <tr>
+          <td>串口日志停在 <code>!!! ERROR</code> 不重启</td>
+          <td>某个分区写入出错，脚本主动停下</td>
+          <td>记录下出错前的 STEP 编号；断电 5 秒重新上电，会从头自动重刷。反复同一位置出错再排查镜像/U盘。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout c-note">
+    <b class="t">关于“第一次冷启动认不到 U 盘”</b>
+    旧版原厂环境第一次冷启动时，U-Boot 可能扫描太早、还没枚举到 U 盘，表现为直接进原厂桌面或停 logo。重试 1~2 次通常就能认到；一旦 U 盘自动刷成功，最后写入的新 <code>env.img</code> 带“认不到 U 盘自动重试 usb start”补丁，之后会稳定很多。
+  </div>
+</section>
+
+<section id="redline">
+  <h2><span class="num">06</span>红线：刷机过程中不要做这些事</h2>
+  <p class="sub">避开这几条，基本不会出问题。</p>
+
+  <div class="callout c-bad">
+    <b class="t">刷写期间（从断电重上电开始，到自动重启进入系统）</b>
+    ✘ 不要拔 U 盘、不要断电、不要按遥控器或乱按盒子按键。<br>
+    ✘ 不要用 <code>adb reboot</code> 热重启代替“断电 3 秒再上电”。<br>
+    ✘ 不要手动改 U 盘里的 <code>cfgload</code>、改名或删减任何 <code>.img</code>。<br>
+    ✘ 不要把 U 盘插在 USB Hub 或延长线上；直接插盒子 USB 口。<br>
+    ✘ 不要拿 01 做的移植包 U 盘去当“回原厂 U 盘”；回原厂要走 02 + 03。
+  </div>
+
+  <div class="callout c-warn">
+    <b class="t">如果中途出错/断电了</b>
+    不要反复拔插通电；先断电 5 秒，再重新上电让它从头自动刷。因为 bootloader 不在这套脚本的写入范围内，<code>env</code> 又是最后一步才写，重刷是安全的。只有反复报错时，才需要记录串口日志中的 STEP 编号进一步排查。
+  </div>
+</section>
+
+<details>
+  <summary>附：这套一键刷写到底做了什么（给想核对的人）</summary>
+  <p>原厂 U-Boot 每次开机都会先尝试从 U 盘根目录找 <code>cfgload</code>（<code>bootcmd → bootfromusb → cfgloadusb → fatload cfgload → autoscr</code>）。这个 <code>cfgload</code> 是 U-Boot 2015.01 的 legacy script，里面写好了“<code>fatload</code> 读镜像 → <code>mmc write</code> 写 eMMC → 最后写 env → 重启”的完整流程。</p>
+  <p>移植包版脚本写 14 个分区，不写 bootloader、不写 data；最后一步把移植包的 <code>env.img</code> 写进去，将启动命令改成直接启动 LineageOS，所以装好后 U 盘插着开机也不会再触发自动刷。</p>
+  <p>实机验证记录：2026-12-27 移植包版 14 个分区全部写入成功并自动重启进入 LineageOS 22.1（<code>sys.boot_completed=1</code>，Google TV Launcher 正常）；2026-12-28 原厂版 16 个分区 U 盘自动刷也实刷通过。本教程基于当前包内 <code>01-制作U盘-一键刷入移植包.bat</code> 与 <code>08-U盘自动刷</code> 目录的实际脚本整理。</p>
+</details>
+
+<footer>
+  当贝 B3 · U盘一键刷 LineageOS 22.1 移植包教程 · 单行本 · 2026-12-31<br>
+  配套文件：<code>08-U盘自动刷\01-制作U盘-一键刷入移植包.bat</code>。可双击本页直接用浏览器打开，或按 Ctrl+P 打印/存为 PDF 带着看。
+</footer>
+
+</div>
+
+<section id="buy" style="background:#fff;border:1px solid #dfe3e0;border-radius:14px;padding:26px;margin:0 0 46px">
+  <h2 style="font-size:22px;margin:0 0 8px">固件包下载</h2>
+  <p style="color:#3d444e;margin:0 0 6px">当贝 B3 LineageOS 22.1 移植包（含刷机所需全部文件），付款后自动发货，立即获取下载链接。</p>
+  <p style="font-size:28px;font-weight:800;margin:14px 0">¥19.9</p>
+  <a href="#" id="buy-btn" style="display:inline-block;background:#14171c;color:#fff;text-decoration:none;padding:13px 34px;border-radius:10px;font-size:16px;font-weight:700">购买固件包</a>
+  <p style="color:#6b7480;font-size:13px;margin:14px 0 0">购买前请确认你的盒子型号为当贝 B3。刷机有风险，请先通读教程再操作。</p>
+</section>
+</body>
+</html>
